@@ -1,0 +1,60 @@
+// ============================================================================
+// DAX MEASURES SPECIFICATION
+// Project: Traffic Flow Analysis Using Power BI
+// Dataset: traffic_data (Simulated Urban Traffic Telemetry)
+// ============================================================================
+
+// 1. Total Vehicles
+// Sum of all vehicle counts across selected dates, times, and locations.
+Total Vehicles = 
+SUM(traffic_data[Vehicle_Count])
+
+// 2. Average Vehicle Count
+// Average volume recorded per observation interval.
+Average Vehicle Count = 
+AVERAGE(traffic_data[Vehicle_Count])
+
+// 3. Average Speed
+// Mean recorded vehicle velocity in km/h across the selected filter context.
+Average Speed = 
+AVERAGE(traffic_data[Average_Speed])
+
+// 4. Maximum Traffic Volume
+// Peak vehicle count recorded in any single observation window.
+Maximum Traffic Volume = 
+MAX(traffic_data[Vehicle_Count])
+
+// 5. High Traffic Records
+// Count of observation records classified as High Density congestion.
+High Traffic Records = 
+CALCULATE(
+    COUNTROWS(traffic_data),
+    traffic_data[Traffic_Density] = "High"
+)
+
+// ----------------------------------------------------------------------------
+// BONUS / EXTENSION MEASURES (For Academic Distinction)
+// ----------------------------------------------------------------------------
+
+// 6. Percentage of High Traffic Records
+// Share of observation intervals experiencing severe congestion.
+% High Traffic Records = 
+DIVIDE(
+    [High Traffic Records],
+    COUNTROWS(traffic_data),
+    0
+)
+
+// 7. Peak Hour Volume (Morning 07-09 & Evening 17-19)
+Peak Hours Volume = 
+CALCULATE(
+    [Total Vehicles],
+    traffic_data[Hour] IN {7, 8, 9, 17, 18, 19}
+)
+
+// 8. Off-Peak Average Speed
+Off-Peak Speed = 
+CALCULATE(
+    [Average Speed],
+    NOT(traffic_data[Hour] IN {7, 8, 9, 17, 18, 19})
+)
